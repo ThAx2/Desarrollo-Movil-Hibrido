@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>REST Explorer · Pantallas</title>
+<style>
+  :root{
+    --primary:#1A56DB; --on-primary:#FFFFFF;
+    --primary-container:#DBEAFE; --on-primary-container:#0B2B6B;
+    --secondary:#0F766E; --tertiary:#7C3AED;
+    --bg:#F6F8FC; --surface:#FFFFFF; --on-surface:#0F172A;
+    --on-surface-variant:#475569; --outline:#CBD5E1; --surface-variant:#EEF2F7;
+    --get:#2563EB; --post:#16A34A; --put:#D97706; --delete:#DC2626;
+    --success:#15803D; --error:#DC2626;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:#0B1220; font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased;}
+  .phone{width:412px; height:915px; background:var(--bg); color:var(--on-surface); position:relative; overflow:hidden; display:flex; flex-direction:column;}
+
+  /* Barra de estado */
+  .statusbar{height:30px; display:flex; align-items:center; justify-content:space-between; padding:0 20px; font-size:13px; font-weight:600; color:#0B1220; flex:none;}
+  .statusbar .sb-right{display:flex; align-items:center; gap:5px;}
+  .bar{width:3px; background:#0B1220; border-radius:2px;}
+  .battery{width:22px; height:11px; border:1.5px solid #0B1220; border-radius:3px; position:relative; padding:1.5px;}
+  .battery::after{content:""; display:block; height:100%; width:70%; background:#0B1220; border-radius:1px;}
+
+  /* Top app bar */
+  .topbar{background:var(--primary-container); color:var(--on-primary-container); padding:10px 16px 12px; display:flex; align-items:center; flex:none;}
+  .topbar .titles{flex:1; min-width:0;}
+  .topbar h1{font-size:21px; font-weight:700; letter-spacing:-.2px; line-height:1.15;}
+  .topbar p{font-size:11.5px; opacity:.8; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .topbar .actions{display:flex; gap:4px;}
+  .iconbtn{width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:inherit;}
+  .ic{width:20px; height:20px; fill:currentColor; display:block;}
+  .ic-sm{width:16px; height:16px; fill:currentColor; display:block;}
+  .ic-lg{width:26px; height:26px; fill:currentColor; display:block;}
+
+  /* Contenido */
+  .content{flex:1; min-height:0; padding:12px 16px 0; display:flex; flex-direction:column;}
+  .search{display:flex; align-items:center; gap:10px; height:50px; border:1px solid var(--outline); border-radius:14px; padding:0 14px; background:var(--surface); color:var(--on-surface-variant); font-size:14px; margin-bottom:12px;}
+  .endpoint{display:flex; align-items:center; gap:8px; font-size:11.5px; color:var(--on-surface-variant); margin-bottom:10px;}
+  .endpoint .right{margin-left:auto;}
+  .chip{font-size:11px; font-weight:700; letter-spacing:.3px; padding:3px 8px; border-radius:6px; display:inline-block; line-height:1.3;}
+  .chip.get{color:var(--get); background:rgba(37,99,235,.12);}
+  .chip.post{color:var(--post); background:rgba(22,163,74,.12);}
+  .chip.put{color:var(--put); background:rgba(217,119,6,.14);}
+  .chip.delete{color:var(--delete); background:rgba(220,38,38,.12);}
+  .pill{font-size:11px; padding:2px 8px; border-radius:50px; background:var(--primary-container); color:var(--on-primary-container);}
+
+  .card{background:var(--surface); border-radius:16px; padding:12px; display:flex; gap:12px; box-shadow:0 1px 2px rgba(15,23,42,.08); margin-bottom:10px;}
+  .thumb{width:92px; height:92px; border-radius:12px; flex:none; position:relative; overflow:hidden;}
+  .thumb::after{content:""; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,0) 60%);}
+  .g1{background:linear-gradient(135deg,#60A5FA,#1E40AF);}
+  .g2{background:linear-gradient(135deg,#34D399,#047857);}
+  .g3{background:linear-gradient(135deg,#FBBF24,#B45309);}
+  .g4{background:linear-gradient(135deg,#A78BFA,#5B21B6);}
+  .g5{background:linear-gradient(135deg,#F472B6,#9D174D);}
+  .g6{background:linear-gradient(135deg,#38BDF8,#0369A1);}
+  .card .info{flex:1; min-width:0;}
+  .card .row1{display:flex; align-items:center; gap:6px; margin-bottom:4px;}
+  .card .id{margin-left:auto; font-size:11px; color:var(--on-surface-variant);}
+  .card h3{font-size:14.5px; font-weight:600; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-bottom:4px;}
+  .card p{font-size:12px; line-height:1.45; color:var(--on-surface-variant); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+
+  /* FAB + navegación */
+  .fab{position:absolute; right:16px; bottom:96px; height:56px; padding:0 20px; border-radius:16px; background:var(--primary); color:#fff; display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; box-shadow:0 6px 16px rgba(26,86,219,.35);}
+  .navbar{height:80px; background:var(--surface); border-top:1px solid #E2E8F0; display:flex; flex:none; margin-top:auto;}
+  .navitem{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-size:11.5px; color:var(--on-surface-variant);}
+  .navitem.active{color:var(--on-primary-container); font-weight:600;}
+  .navitem .pillind{width:56px; height:30px; border-radius:50px; display:flex; align-items:center; justify-content:center;}
+  .navitem.active .pillind{background:var(--primary-container);}
+
+  /* Diálogo */
+  .scrim{position:absolute; inset:0; background:rgba(15,23,42,.45); display:flex; align-items:center; justify-content:center; padding:16px; z-index:5;}
+  .dialog{width:100%; background:#FBFCFE; border-radius:28px; padding:24px; box-shadow:0 20px 50px rgba(0,0,0,.3);}
+  .dialog h2{font-size:19px; font-weight:700; margin-bottom:16px;}
+  .methodbox{background:var(--surface-variant); border-radius:8px; padding:10px; display:flex; align-items:center; gap:8px; margin-bottom:16px;}
+  .methodbox code{font-family:Consolas,monospace; font-size:10.5px; color:var(--on-surface-variant); word-break:break-all; line-height:1.35;}
+  .field{border:1px solid var(--outline); border-radius:8px; padding:12px 14px; margin-bottom:14px; position:relative;}
+  .field label{position:absolute; top:-8px; left:12px; background:#FBFCFE; padding:0 4px; font-size:11px; color:var(--on-surface-variant);}
+  .field .val{font-size:14px; line-height:1.45;}
+  .field.area{min-height:86px;}
+  .dialog .buttons{display:flex; justify-content:flex-end; gap:6px; margin-top:6px;}
+  .btn-text{color:var(--primary); font-size:13px; font-weight:600; padding:10px 12px; border-radius:8px;}
+
+  /* Detalle */
+  .hero{height:168px; border-radius:16px; margin-bottom:14px;}
+  .detail-title{font-size:21px; font-weight:700; line-height:1.25; margin-bottom:10px;}
+  .tags{display:flex; gap:8px; margin-bottom:12px;}
+  .tag{background:var(--surface-variant); color:var(--on-surface-variant); font-size:11px; padding:3px 8px; border-radius:6px;}
+  .body-text{font-size:13.5px; line-height:1.55; color:var(--on-surface-variant); margin-bottom:14px;}
+  .divider{height:1px; background:#E2E8F0; margin:2px 0 14px;}
+  .section-title{font-size:15px; font-weight:600; margin-bottom:10px;}
+  .comment{background:var(--surface); border-radius:14px; padding:12px; margin-bottom:10px; box-shadow:0 1px 2px rgba(15,23,42,.07);}
+  .comment .name{font-size:13.5px; font-weight:600; margin-bottom:1px;}
+  .comment .mail{font-size:11px; color:var(--primary); margin-bottom:6px;}
+  .comment .txt{font-size:12px; line-height:1.5; color:var(--on-surface-variant);}
+
+  /* Usuarios */
+  .user-card{background:var(--surface); border-radius:16px; padding:14px; box-shadow:0 1px 2px rgba(15,23,42,.08); margin-bottom:10px;}
+  .user-head{display:flex; align-items:center; gap:12px;}
+  .avatar{width:52px; height:52px; border-radius:50%; flex:none;}
+  .user-head .who{flex:1; min-width:0;}
+  .user-head h3{font-size:15px; font-weight:600;}
+  .user-head .handle{font-size:11.5px; color:var(--primary);}
+  .section-label{font-size:10.5px; font-weight:700; letter-spacing:.6px; color:var(--primary); text-transform:uppercase; margin-bottom:6px;}
+  .user-line{font-size:12.5px; line-height:1.55; color:var(--on-surface);}
+  .user-muted{font-size:11.5px; color:var(--on-surface-variant); font-family:Consolas,monospace;}
+  .contact{display:flex; align-items:center; gap:8px; font-size:11.5px; color:var(--on-surface-variant); margin-top:5px;}
+
+  /* Diagnóstico */
+  .stats{display:flex; gap:10px; margin-bottom:12px;}
+  .stat{flex:1; border-radius:14px; padding:12px 6px; text-align:center;}
+  .stat .n{font-size:22px; font-weight:700; line-height:1.1;}
+  .stat .l{font-size:10.5px; color:var(--on-surface-variant); margin-top:2px;}
+  .stat.blue{background:rgba(26,86,219,.10);} .stat.blue .n{color:var(--primary);}
+  .stat.green{background:rgba(21,128,61,.10);} .stat.green .n{color:var(--success);}
+  .stat.red{background:rgba(220,38,38,.10);} .stat.red .n{color:var(--error);}
+  .hist-head{display:flex; align-items:center; margin-bottom:8px;}
+  .hist-head h3{font-size:15px; font-weight:600;}
+  .hist-head .clear{margin-left:auto; color:var(--primary); font-size:12px; font-weight:600;}
+  .event{background:var(--surface); border-radius:16px; padding:12px 14px; margin-bottom:10px; box-shadow:0 1px 2px rgba(15,23,42,.08);}
+  .event .top{display:flex; align-items:center; gap:8px;}
+  .event .status{font-size:12px; font-weight:700;}
+  .event .status.ok{color:var(--success);} .event .status.ko{color:var(--error);}
+  .event .ms{margin-left:auto; font-size:11px; color:var(--on-surface-variant);}
+  .event .url{font-size:11px; color:var(--on-surface); margin-top:6px; word-break:break-all; line-height:1.4;}
+  .event .bottom{display:flex; align-items:center; margin-top:6px; font-size:10.5px; color:var(--on-surface-variant);}
+  .event .bottom .see{margin-left:auto; color:var(--primary); font-weight:600; font-size:11.5px;}
+
+  /* Visor JSON */
+  .jsonbox{background:#0F172A; border-radius:10px; padding:12px; font-family:Consolas,"Courier New",monospace; font-size:10.5px; line-height:1.55; overflow:hidden; color:#E2E8F0;}
+  .jsonbox .k{color:#7DD3FC;} .jsonbox .s{color:#86EFAC;} .jsonbox .n{color:#FCA5A5;}
+  .jsonbox .c{color:#64748B;}
+  .dialog.json-dialog{background:#FBFCFE;}
+  .dialog.json-dialog h2{font-size:17px; margin-bottom:14px;}
+  .json-dialog .cap{font-size:10.5px; color:var(--on-surface-variant); margin-bottom:6px; font-family:Consolas,monospace;}
+  .snack{position:absolute; left:16px; right:16px; bottom:96px; background:#1E293B; color:#F1F5F9; border-radius:10px; padding:12px 14px; font-size:12px; line-height:1.45; box-shadow:0 8px 22px rgba(15,23,42,.35); z-index:4;}
+  .snack b{color:#86EFAC;}
+</style>
+</head>
+<body>
+
+<!-- ============ 1. PUBLICACIONES ============ -->
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="sb-right"><span class="bar" style="height:5px"></span><span class="bar" style="height:8px"></span><span class="bar" style="height:11px"></span><span class="battery"></span></span></div>
+  <div class="topbar">
+    <div class="titles"><h1>REST Explorer</h1><p>jsonplaceholder.typicode.com · Publicaciones</p></div>
+    <div class="actions">
+      <div class="iconbtn"><svg class="ic" viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></div>
+      <div class="iconbtn"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="search"><svg class="ic" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>Buscar por título o contenido</div>
+    <div class="endpoint"><span class="chip get">GET</span><span>/posts</span><span class="right">100 resultados</span></div>
+
+    <div class="card">
+      <div class="thumb g1"></div>
+      <div class="info">
+        <div class="row1"><span class="pill">Usuario 1</span><span class="id">#1</span></div>
+        <h3>Sunt aut facere repellat provident occaecati</h3>
+        <p>Quia et suscipit suscipit recusandae consequuntur expedita et cum reprehenderit molestiae ut ut quas totam.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="thumb g2"></div>
+      <div class="info">
+        <div class="row1"><span class="pill">Usuario 1</span><span class="id">#2</span></div>
+        <h3>Qui est esse</h3>
+        <p>Est rerum tempore vitae sequi sint nihil reprehenderit dolor beatae ea dolores neque fugiat blanditiis.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="thumb g3"></div>
+      <div class="info">
+        <div class="row1"><span class="pill">Usuario 2</span><span class="id">#3</span></div>
+        <h3>Ea molestias quasi exercitationem</h3>
+        <p>Et iusto sed quo iure voluptatem occaecati omnis eligendi aut ad voluptatem doloribus vel accusantium.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="thumb g4"></div>
+      <div class="info">
+        <div class="row1"><span class="pill">Usuario 3</span><span class="id">#4</span></div>
+        <h3>Eum et est occaecati</h3>
+        <p>Ullam et saepe reiciendis voluptatem adipisci sit amet autem assumenda provident rerum culpa.</p>
+      </div>
+    </div>
+  </div>
+  <div class="fab"><svg class="ic" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Nueva</div>
+  <div class="navbar">
+    <div class="navitem active"><div class="pillind"><svg class="ic" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></div>Publicaciones</div>
+    <div class="navitem"><div class="pillind"><svg class="ic" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></div>Usuarios</div>
+    <div class="navitem"><div class="pillind"><svg class="ic" viewBox="0 0 24 24"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg></div>HTTP</div>
+  </div>
+</div>
+
+<!-- ============ 2. FORMULARIO POST ============ -->
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="sb-right"><span class="bar" style="height:5px"></span><span class="bar" style="height:8px"></span><span class="bar" style="height:11px"></span><span class="battery"></span></span></div>
+  <div class="topbar">
+    <div class="titles"><h1>REST Explorer</h1><p>jsonplaceholder.typicode.com · Publicaciones</p></div>
+    <div class="actions">
+      <div class="iconbtn"><svg class="ic" viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></div>
+      <div class="iconbtn"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="search"><svg class="ic" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>Buscar por título o contenido</div>
+    <div class="endpoint"><span class="chip get">GET</span><span>/posts</span><span class="right">100 resultados</span></div>
+    <div class="card"><div class="thumb g1"></div><div class="info"><div class="row1"><span class="pill">Usuario 1</span><span class="id">#1</span></div><h3>Sunt aut facere repellat provident occaecati</h3><p>Quia et suscipit suscipit recusandae consequuntur expedita et cum.</p></div></div>
+    <div class="card"><div class="thumb g2"></div><div class="info"><div class="row1"><span class="pill">Usuario 1</span><span class="id">#2</span></div><h3>Qui est esse</h3><p>Est rerum tempore vitae sequi sint nihil reprehenderit dolor beatae.</p></div></div>
+  </div>
+  <div class="scrim">
+    <div class="dialog">
+      <h2>Nueva publicación</h2>
+      <div class="methodbox"><span class="chip post">POST</span><code>https://jsonplaceholder.typicode.com/posts</code></div>
+      <div class="field"><label>title</label><div class="val">Reporte de endpoints REST</div></div>
+      <div class="field area"><label>body</label><div class="val">Documentar los métodos GET, POST, PUT y DELETE junto con los códigos de estado observados.</div></div>
+      <div class="buttons"><span class="btn-text" style="color:#475569">Cancelar</span><span class="btn-text">Enviar POST</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 3. DETALLE + COMENTARIOS ============ -->
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="sb-right"><span class="bar" style="height:5px"></span><span class="bar" style="height:8px"></span><span class="bar" style="height:11px"></span><span class="battery"></span></span></div>
+  <div class="topbar">
+    <div class="iconbtn" style="margin-right:4px"><svg class="ic" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></div>
+    <div class="titles"><h1 style="font-size:19px">Publicación #1</h1></div>
+    <div style="font-size:13px; font-weight:600; padding:8px 10px">JSON</div>
+  </div>
+  <div class="content" style="padding-top:16px">
+    <div class="hero g1"></div>
+    <div class="detail-title">Sunt aut facere repellat provident occaecati excepturi optio</div>
+    <div class="tags"><span class="tag">userId: 1</span><span class="tag">id: 1</span></div>
+    <div class="body-text">Quia et suscipit suscipit recusandae consequuntur expedita et cum reprehenderit molestiae ut ut quas totam nostrum rerum est autem sunt rem eveniet architecto.</div>
+    <div class="divider"></div>
+    <div class="endpoint" style="margin-bottom:10px"><span class="chip get">GET</span><span>/posts/1/comments</span></div>
+    <div class="section-title">Comentarios (5)</div>
+    <div class="comment">
+      <div class="name">id labore ex et quam laborum</div>
+      <div class="mail">Eliseo@gardner.biz</div>
+      <div class="txt">laudantium enim quasi est quidem magnam voluptate ipsam eos tempora quo necessitatibus dolor quam autem quasi.</div>
+    </div>
+    <div class="comment">
+      <div class="name">quo vero reiciendis velit similique earum</div>
+      <div class="mail">Jayne_Kuhic@sydney.com</div>
+      <div class="txt">est natus enim nihil est dolore omnis voluptatem numquam et omnis occaecati quod dolorum sint.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 4. USUARIOS (ANIDADOS) ============ -->
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="sb-right"><span class="bar" style="height:5px"></span><span class="bar" style="height:8px"></span><span class="bar" style="height:11px"></span><span class="battery"></span></span></div>
+  <div class="topbar">
+    <div class="titles"><h1>REST Explorer</h1><p>jsonplaceholder.typicode.com · Usuarios</p></div>
+    <div class="actions">
+      <div class="iconbtn"><svg class="ic" viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></div>
+      <div class="iconbtn"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="search"><svg class="ic" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>Buscar por nombre, correo o ciudad</div>
+    <div class="endpoint"><span class="chip get">GET</span><span>/users</span><span class="right">10 usuarios</span></div>
+
+    <div class="user-card">
+      <div class="user-head">
+        <div class="avatar g6"></div>
+        <div class="who"><h3>Leanne Graham</h3><div class="handle">@Bret</div></div>
+        <svg class="ic" viewBox="0 0 24 24" style="color:#475569"><path d="M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg>
+      </div>
+      <div class="divider" style="margin:12px 0"></div>
+      <div class="section-label">address (objeto anidado)</div>
+      <div class="user-line">Kulas Light, Apt. 556</div>
+      <div class="user-line">Gwenborough, CP 92998-3874</div>
+      <div class="user-muted">geo → lat -37.3159 · lng 81.1496</div>
+      <div style="height:12px"></div>
+      <div class="section-label">company (objeto anidado)</div>
+      <div class="user-line" style="font-weight:600">Romaguera-Crona</div>
+      <div class="user-line" style="font-style:italic; color:#475569">“Multi-layered client-server neural-net”</div>
+      <div class="user-muted" style="font-family:inherit">harness real-time e-markets</div>
+      <div class="contact"><svg class="ic-sm" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>Sincere@april.biz</div>
+      <div class="contact"><svg class="ic-sm" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>1-770-736-8031 x56442</div>
+      <div class="contact"><svg class="ic-sm" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>hildegard.org</div>
+      <div style="color:var(--primary); font-size:12.5px; font-weight:600; margin-top:10px">Ver JSON completo</div>
+    </div>
+
+    <div class="user-card">
+      <div class="user-head">
+        <div class="avatar g5"></div>
+        <div class="who"><h3>Ervin Howell</h3><div class="handle">@Antonette</div></div>
+        <svg class="ic" viewBox="0 0 24 24" style="color:#475569"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
+      </div>
+    </div>
+  </div>
+  <div class="navbar">
+    <div class="navitem"><div class="pillind"><svg class="ic" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></div>Publicaciones</div>
+    <div class="navitem active"><div class="pillind"><svg class="ic" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></div>Usuarios</div>
+    <div class="navitem"><div class="pillind"><svg class="ic" viewBox="0 0 24 24"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg></div>HTTP</div>
+  </div>
+</div>
+
+<!-- ============ 5. DIAGNÓSTICO HTTP ============ -->
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="sb-right"><span class="bar" style="height:5px"></span><span class="bar" style="height:8px"></span><span class="bar" style="height:11px"></span><span class="battery"></span></span></div>
+  <div class="topbar">
+    <div class="titles"><h1>REST Explorer</h1><p>jsonplaceholder.typicode.com · HTTP</p></div>
+    <div class="actions">
+      <div class="iconbtn"><svg class="ic" viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></div>
+      <div class="iconbtn"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="stats">
+      <div class="stat blue"><div class="n">5</div><div class="l">Peticiones</div></div>
+      <div class="stat green"><div class="n">4</div><div class="l">2xx</div></div>
+      <div class="stat red"><div class="n">1</div><div class="l">Errores</div></div>
+    </div>
+    <div class="hist-head"><h3>Historial de peticiones</h3><span class="clear">Limpiar</span></div>
+
+    <div class="event">
+      <div class="top"><span class="chip get">GET</span><span class="status ok">200 OK</span><span class="ms">214 ms</span></div>
+      <div class="url">https://jsonplaceholder.typicode.com/posts</div>
+      <div class="bottom"><span>application/json; charset=utf-8</span><span style="margin-left:10px">10:42:11</span><span class="see">Ver cuerpo</span></div>
+    </div>
+    <div class="event">
+      <div class="top"><span class="chip post">POST</span><span class="status ok">201 Created</span><span class="ms">342 ms</span></div>
+      <div class="url">https://jsonplaceholder.typicode.com/posts</div>
+      <div class="bottom"><span>application/json; charset=utf-8</span><span style="margin-left:10px">10:43:02</span><span class="see">Ver cuerpo</span></div>
+    </div>
+    <div class="event">
+      <div class="top"><span class="chip put">PUT</span><span class="status ok">200 OK</span><span class="ms">287 ms</span></div>
+      <div class="url">https://jsonplaceholder.typicode.com/posts/1</div>
+      <div class="bottom"><span>application/json; charset=utf-8</span><span style="margin-left:10px">10:44:19</span><span class="see">Ver cuerpo</span></div>
+    </div>
+    <div class="event">
+      <div class="top"><span class="chip delete">DELETE</span><span class="status ok">200 OK</span><span class="ms">198 ms</span></div>
+      <div class="url">https://jsonplaceholder.typicode.com/posts/1</div>
+      <div class="bottom"><span>application/json; charset=utf-8</span><span style="margin-left:10px">10:45:05</span><span class="see">Ver cuerpo</span></div>
+    </div>
+    <div class="event">
+      <div class="top"><span class="chip get">GET</span><span class="status ko">404 Not Found</span><span class="ms">121 ms</span></div>
+      <div class="url">https://jsonplaceholder.typicode.com/posts/101</div>
+      <div class="bottom"><span>application/json; charset=utf-8</span><span style="margin-left:10px">10:46:40</span><span class="see">Ver cuerpo</span></div>
+    </div>
+  </div>
+  <div class="navbar">
+    <div class="navitem"><div class="pillind"><svg class="ic" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></div>Publicaciones</div>
+    <div class="navitem"><div class="pillind"><svg class="ic" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></div>Usuarios</div>
+    <div class="navitem active"><div class="pillind"><svg class="ic" viewBox="0 0 24 24"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg></div>HTTP</div>
+  </div>
+</div>
+
+<!-- ============ 6. VISOR JSON + SNACKBAR ============ -->
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="sb-right"><span class="bar" style="height:5px"></span><span class="bar" style="height:8px"></span><span class="bar" style="height:11px"></span><span class="battery"></span></span></div>
+  <div class="topbar">
+    <div class="titles"><h1>REST Explorer</h1><p>jsonplaceholder.typicode.com · Publicaciones</p></div>
+    <div class="actions">
+      <div class="iconbtn"><svg class="ic" viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></div>
+      <div class="iconbtn"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="search"><svg class="ic" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>Buscar por título o contenido</div>
+    <div class="endpoint"><span class="chip get">GET</span><span>/posts</span><span class="right">100 resultados</span></div>
+    <div class="card"><div class="thumb g1"></div><div class="info"><div class="row1"><span class="pill">Usuario 1</span><span class="id">#1</span></div><h3>Sunt aut facere repellat provident occaecati</h3><p>Quia et suscipit suscipit recusandae consequuntur expedita et cum.</p></div></div>
+    <div class="card"><div class="thumb g2"></div><div class="info"><div class="row1"><span class="pill">Usuario 1</span><span class="id">#2</span></div><h3>Qui est esse</h3><p>Est rerum tempore vitae sequi sint nihil reprehenderit dolor beatae.</p></div></div>
+    <div class="card"><div class="thumb g3"></div><div class="info"><div class="row1"><span class="pill">Usuario 2</span><span class="id">#3</span></div><h3>Ea molestias quasi exercitationem</h3><p>Et iusto sed quo iure voluptatem occaecati omnis eligendi aut ad.</p></div></div>
+  </div>
+  <div class="snack"><b>Publicación creada</b> · POST /posts · 201 Created · 342 ms</div>
+  <div class="navbar">
+    <div class="navitem active"><div class="pillind"><svg class="ic" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></div>Publicaciones</div>
+    <div class="navitem"><div class="pillind"><svg class="ic" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></div>Usuarios</div>
+    <div class="navitem"><div class="pillind"><svg class="ic" viewBox="0 0 24 24"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg></div>HTTP</div>
+  </div>
+  <div class="scrim">
+    <div class="dialog json-dialog">
+      <h2>GET /posts/1</h2>
+      <div class="cap">Respuesta 200 OK · application/json</div>
+      <div class="jsonbox">
+        <div>{</div>
+        <div>&nbsp;&nbsp;<span class="k">"userId"</span>: <span class="n">1</span>,</div>
+        <div>&nbsp;&nbsp;<span class="k">"id"</span>: <span class="n">1</span>,</div>
+        <div>&nbsp;&nbsp;<span class="k">"title"</span>: <span class="s">"sunt aut facere repellat provident occaecati excepturi optio reprehenderit"</span>,</div>
+        <div>&nbsp;&nbsp;<span class="k">"body"</span>: <span class="s">"quia et suscipit\nsuscipit recusandae consequuntur expedita et cum\nreprehenderit molestiae ut ut quas totam"</span></div>
+        <div>}</div>
+      </div>
+      <div class="cap" style="margin-top:14px">Mapeo a la interfaz</div>
+      <div class="jsonbox" style="background:#EEF2F7; color:#0F172A">
+        <div><span class="k" style="color:#1A56DB">userId</span> <span class="c">→</span> etiqueta "Usuario 1"</div>
+        <div><span class="k" style="color:#1A56DB">id</span> <span class="c">→</span> número de tarjeta + URL de miniatura</div>
+        <div><span class="k" style="color:#1A56DB">title</span> <span class="c">→</span> encabezado de la tarjeta</div>
+        <div><span class="k" style="color:#1A56DB">body</span> <span class="c">→</span> descripción y pantalla de detalle</div>
+      </div>
+      <div class="buttons"><span class="btn-text">Cerrar</span></div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
