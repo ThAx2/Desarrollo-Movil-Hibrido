@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Galería</string>
+    <string name="volver">Volver</string>
+    <string name="reintentar">Reintentar</string>
+    <string name="error_carga">No se pudo cargar la imagen</string>
+</resources>
